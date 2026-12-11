@@ -3,6 +3,7 @@ services:
     name: habitos-web
     runtime: docker
     plan: free
+    rootDir: Sistema-de-habitos
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
