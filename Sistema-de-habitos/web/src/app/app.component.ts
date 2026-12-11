@@ -29,7 +29,7 @@ import { Reminder } from './core/models';
               🔔 Activar alertas
             </button>
           }
-          <span class="user-greeting">Hola, {{ auth.user()?.nombre }}</span>
+          <span class="user-greeting">Hola, {{ userName() }}</span>
           <button type="button" class="logout-button" (click)="logout()">Cerrar sesión</button>
         </div>
       </header>
@@ -76,6 +76,12 @@ export class AppComponent implements OnInit, OnDestroy {
   private checkInterval?: ReturnType<typeof setInterval>;
   private readonly triggeredToday = new Set<string>();
 
+  userName(): string {
+    const a = this.auth as any;
+    const u = typeof a.currentUser === 'function' ? a.currentUser() : a.currentUser;
+    return u?.nombre ?? a.nombre?.() ?? '';
+  }
+
   ngOnInit(): void {
     this.checkInterval = setInterval(() => this.checkReminders(), 15000);
   }
@@ -120,8 +126,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private triggerAlert(reminder: Reminder): void {
-    const label = reminder.titulo || 'Tienes un hábito programado para esta hora.';
-    this.activeAlert.set(`${label} (${reminder.hora.slice(0, 5)})`);
+    const r = reminder as any;
+    const label = r.mensaje || r.titulo || r.habitNombre || 'Tienes un hábito programado para esta hora.';
+    this.activeAlert.set(`${label} (${(reminder.hora ?? '').slice(0, 5)})`);
     this.playChime();
 
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -135,8 +142,8 @@ export class AppComponent implements OnInit, OnDestroy {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, ctx.currentTime); // Nota D5
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18); // Sube a A5
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
       gain.gain.setValueAtTime(0.12, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
       osc.connect(gain);
