@@ -27,18 +27,26 @@ import { ApiError } from '../../core/models';
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           @if (registering()) {
             <label for="name">Tu nombre</label>
-            <input id="name" type="text" formControlName="nombre" placeholder="¿Cómo te llamas?" autocomplete="name">
+            <input
+              id="name"
+              type="text"
+              formControlName="nombre"
+              required
+              minlength="2"
+              maxlength="100"
+              placeholder="¿Cómo te llamas?"
+              autocomplete="name">
             @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-              <span class="field-error">Ingresa tu nombre (máximo 100 caracteres).</span>
+              <span class="field-error">Ingresa tu nombre (entre 2 y 100 caracteres).</span>
             }
           }
           <label for="email">Correo electrónico</label>
-          <input id="email" type="email" formControlName="correo" placeholder="tu@correo.com" autocomplete="email">
+          <input id="email" type="email" formControlName="correo" required placeholder="tu@correo.com" autocomplete="email">
           @if (form.controls.correo.touched && form.controls.correo.invalid) {
             <span class="field-error">Ingresa un correo válido.</span>
           }
           <label for="password">Contraseña</label>
-          <input id="password" type="password" formControlName="contrasena" placeholder="Mínimo 8 caracteres"
+          <input id="password" type="password" formControlName="contrasena" required minlength="8" maxlength="72" placeholder="Mínimo 8 caracteres"
                  [autocomplete]="registering() ? 'new-password' : 'current-password'">
           @if (form.controls.contrasena.touched && form.controls.contrasena.invalid) {
             <span class="field-error">La contraseña debe tener al menos 8 caracteres.</span>
@@ -68,7 +76,7 @@ export class LoginComponent {
   readonly error = signal('');
 
   readonly form = this.fb.nonNullable.group({
-    nombre: ['', [Validators.maxLength(100)]],
+    nombre: ['', [Validators.minLength(2), Validators.maxLength(100)]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(180)]],
     contrasena: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
   });
@@ -77,8 +85,8 @@ export class LoginComponent {
     this.registering.update((value) => !value);
     this.error.set('');
     this.form.controls.nombre.setValidators(this.registering()
-      ? [Validators.required, Validators.maxLength(100)]
-      : [Validators.maxLength(100)]);
+      ? [Validators.required, Validators.minLength(2), Validators.maxLength(100)]
+      : [Validators.minLength(2), Validators.maxLength(100)]);
     this.form.controls.nombre.updateValueAndValidity();
   }
 
